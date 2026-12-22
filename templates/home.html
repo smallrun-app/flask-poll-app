@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="title">
+  <h1>All polls</h1>
+  {% if user %}<a class="button" href="{{ url_for('new_poll') }}">New poll</a>{% endif %}
+</div>
+{% if polls %}
+  <ul class="polls">
+    {% for poll in polls %}
+      <li>
+        <a class="card" href="{{ url_for('poll', poll_id=poll.id) }}">
+          <strong>{{ poll.question }}</strong>
+          <span class="muted">
+            {{ poll.votes }} vote{{ "" if poll.votes == 1 else "s" }} · {{ poll.created_at[:10] }}
+            {% if poll.closed %}· Closed{% endif %}
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="muted">There are no polls yet.</p>
+{% endif %}
+{% endblock %}

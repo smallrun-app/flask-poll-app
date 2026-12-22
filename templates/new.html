@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}New poll{% endblock %}
+{% block content %}
+<h1>New poll</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="card" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="question">Question</label>
+  <input id="question" name="question" value="{{ question }}" maxlength="{{ max_question }}" required>
+  <fieldset>
+    <legend>Options</legend>
+    {% for option in options %}
+      <input name="option" value="{{ option }}" maxlength="{{ max_option }}"
+             aria-label="Option {{ loop.index }}"
+             {% if loop.index <= min_options %}required{% else %}placeholder="Optional"{% endif %}>
+    {% endfor %}
+  </fieldset>
+  <button>Create poll</button>
+</form>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ poll.question }}{% endblock %}
+{% block content %}
+<h1>{{ poll.question }}</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<section class="card">
+  <h2>Results</h2>
+  {% for option in options %}
+    <div class="result">
+      <label for="result-{{ option.id }}">
+        {{ option.text }}{% if option.id == voted_for %} <span class="muted">(your vote)</span>{% endif %}
+      </label>
+      <span class="count">{{ option.votes }} · {{ option.percent }}%</span>
+      <progress id="result-{{ option.id }}" value="{{ option.votes }}" max="{{ total or 1 }}"></progress>
+    </div>
+  {% endfor %}
+  <p class="muted">{{ total }} vote{{ "" if total == 1 else "s" }} in total</p>
+</section>
+
+{% if poll.closed %}
+  <p class="muted">This poll is closed and takes no more votes.</p>
+{% elif not user %}
+  <p><a class="button" href="{{ login_url }}">Sign in to vote</a></p>
+{% else %}
+  <form class="card" method="post" action="{{ url_for('vote', poll_id=poll.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset>
+      <legend>{{ "Change your vote" if voted_for else "Your vote" }}</legend>
+      {% for option in options %}
+        <label class="choice">
+          <input type="radio" name="option" value="{{ option.id }}" required
+                 {% if option.id == voted_for %}checked{% endif %}>
+          {{ option.text }}
+        </label>
+      {% endfor %}
+    </fieldset>
+    <button>{{ "Change vote" if voted_for else "Vote" }}</button>
+  </form>
+  {% if poll.owner_id == user.id %}
+    <form method="post" action="{{ url_for('close', poll_id=poll.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="secondary">Close poll</button>
+      <p class="muted">A closed poll cannot be opened again.</p>
+    </form>
+  {% endif %}
+{% endif %}
+{% endblock %}
